@@ -1,6 +1,16 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+function acfdpc_is_edit_mode() : bool {
+    if (isset($_GET['mode']) && strtolower(sanitize_text_field($_GET['mode'])) === 'edit') {
+        return true;
+    }
+    if (!empty($_COOKIE['acfdpc_edit']) && $_COOKIE['acfdpc_edit'] === '1') {
+        return true;
+    }
+    return false;
+}
+
 add_action('wp_ajax_acfdpc_get_parent_info', 'acfdpc_get_parent_info');
 add_action('wp_ajax_nopriv_acfdpc_get_parent_info', 'acfdpc_get_parent_info');
 function acfdpc_get_parent_info(){
@@ -21,6 +31,9 @@ function acfdpc_get_parent_info(){
 }
 
 add_action('init', function(){
+    if (acfdpc_is_edit_mode()) {
+    }
+
     $map = acfdpc_get_mapping_step_b();
     foreach ($map as $g){
         $pass        = isset($g['pass']) ? (array)$g['pass'] : [];
@@ -32,6 +45,10 @@ add_action('init', function(){
             add_filter('acf/fields/relationship/query/key='.$child_key,
               function($args, $field=null, $post_id=0) use ($link_meta, $reverse_key)
             {
+                if (acfdpc_is_edit_mode()) {
+                    return $args;
+                }
+
                 $ids = [];
                 if (isset($_POST['company_ids'])) {
                     $ids = $_POST['company_ids'];
